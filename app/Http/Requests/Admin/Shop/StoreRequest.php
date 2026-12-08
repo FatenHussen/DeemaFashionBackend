@@ -37,6 +37,11 @@ class StoreRequest extends FormRequest
             }
         }
 
+        $areaId = $this->input('area_id');
+        if ($this->exists('area_id') && ($areaId === '' || $areaId === null || $areaId === '0' || $areaId === 0)) {
+            $cleared['area_id'] = null;
+        }
+
         if ($cleared !== []) {
             $this->merge($cleared);
         }
@@ -67,8 +72,8 @@ class StoreRequest extends FormRequest
 
             'working_hours'        => 'nullable|array',
             'working_hours.*'      => 'array',
-            'working_hours.*.open' => 'required_without:working_hours.*.closed|date_format:H:i',
-            'working_hours.*.close' => 'required_without:working_hours.*.closed|date_format:H:i',
+            'working_hours.*.open' => 'nullable|date_format:H:i',
+            'working_hours.*.close' => 'nullable|date_format:H:i',
             'working_hours.*.closed' => 'sometimes|boolean',
 
             'logo'                 => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
