@@ -25,4 +25,14 @@ class CategoryDetailService extends BaseService
         'id',
         'created_at',
     ];
+
+    public function queryBuilder($query, $filters = [], $config = [])
+    {
+        if (!empty($filters['category_id'])) {
+            $query->forCategoryTree((int) $filters['category_id']);
+            unset($filters['category_id']);
+        }
+
+        return parent::queryBuilder($query, $filters, $config);
+    }
 }

@@ -382,7 +382,7 @@ POST /api/user/auth/verify-otp
 | الموضوع | بعد |
 |---------|-----|
 | `category_id` | الفئة + **كل الفروع بأي عمق** — ممنوع فلترة محلية |
-| الصفات | أي مستوى → صفات **الجذر** + `root_category_id` للكاش |
+| الصفات | أي مستوى → صفات **نفسها + الآباء + الأبناء**؛ أعد الجلب عند تغيير الفئة |
 | جديد | `is_instant_delivery` |
 | ترتيب | `sort_by`: `price_asc` \| `price_desc` \| `newest` \| `oldest` \| `rating` |
 | بحث | `search` (ليس `name`) |
@@ -431,9 +431,9 @@ GET /api/user/categories/{categoryId}/attributes
 }
 ```
 
-- اعرض chips فور فتح **أي** فئة (حتى الجذر)
-- كاش بـ `root_category_id` — لا تعيد الطلب داخل نفس الشجرة
-- قائمة فاضية = الجذر بلا صفات (مو خطأ)
+- اعرض chips فور فتح **أي** فئة
+- أعد الجلب عند تغيير الفئة — الصفات = نفسها + الآباء + الأبناء، والفرع الشقيق منفصل
+- `root_category_id` جذر الشجرة للعرض، مو مفتاح كاش للقائمة
 - صفحة تفاصيل المنتج: استخدم `attributes_map` / `shop_variants` — **ليس** هذا الـ endpoint
 
 ```http
@@ -500,7 +500,7 @@ products.filter((p) => p.category_id === selectedCategoryId);
 ### Checklist فلاتر
 
 - [ ] شريط فلاتر على صفحة الفئة **و** صفحة المنتجات
-- [ ] `/attributes` على أي فئة + كاش `root_category_id`
+- [ ] `/attributes` على أي فئة، وأعد الجلب عند تغييرها
 - [ ] كل الفلاتر في نفس `GET /products`
 - [ ] toggles: free / instant / on_sale / in_stock
 - [ ] `price_min`/`price_max` + `sort_by`

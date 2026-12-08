@@ -6,7 +6,8 @@
 > **الباك جاهز بعد `git pull`**  
 > ويب: [`WEB_CART_CHECKOUT_UI.md`](./WEB_CART_CHECKOUT_UI.md)  
 > أقل طلب + نافذة التوصيل: [`FLUTTER_CART_CHECKOUT_DELIVERY.md`](./FLUTTER_CART_CHECKOUT_DELIVERY.md)  
-> هوية ديما: [`FLUTTER_BRAND_IDENTITY.md`](./FLUTTER_BRAND_IDENTITY.md)
+> هوية ديما: [`FLUTTER_BRAND_IDENTITY.md`](./FLUTTER_BRAND_IDENTITY.md)  
+> مرجع مفصّل من كود الموقع: [`DeemaWebsite/FLUTTER_CART.md`](../../../DeemaWebsite/FLUTTER_CART.md)
 
 بعد «عرض السلة» شاشتان فقط — **إنشاء الطلب** ثم **الدفع والتوصيل**.  
 لا شاشة «مراجعة» منفصلة. التأكيد من زر «تأكيد الطلب» في الشاشة 2.

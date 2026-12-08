@@ -6,6 +6,10 @@
 > الملف الشامل السابق يبقى: [`web.md`](./web.md)  
 > **المشروع منفصل عن تيك مارت** — الهوية البصرية: [`WEB_BRAND_IDENTITY.md`](./WEB_BRAND_IDENTITY.md)
 
+**اليوم (6 كانون الأول):** صفات الفئة = نفسها + الآباء + الأبناء — أعد الجلب عند تغيير الفئة — [`WEB_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./WEB_CATEGORY_ATTRIBUTE_INHERITANCE.md)
+
+**اليوم (4 كانون الأول):** اسم المتجر من المتجر فقط — مو من البائع (`vendor.name`) — [`WEB_VENDOR_NO_STORE_NAME.md`](./WEB_VENDOR_NO_STORE_NAME.md)
+
 **اليوم (24 تشرين الثاني):** هوية بصرية أرضية — Primary `#5A3A2E` · Secondary `#8B5E4A` · Accent `#D4B39A` · Background `#EAD8C7` · Surface `#F7F5F2` · Highlight `#A9B07A` · Text `#1F1F1F` (بدل الماجنتا) — [`WEB_BRAND_IDENTITY.md`](./WEB_BRAND_IDENTITY.md)
 
 **اليوم (21 تشرين الثاني):** السلة = خطوتان حسب المواصفات: (1) جدول منتجات + مجموع + انتقل للدفع (2) عنوان · وقت توصيل · دفع · نقاط · كود · تفاصيل الطلب · تأكيد. الباك يرجّع `items` كاملة و`order_details` من preview — [`WEB_CART_CHECKOUT_UI.md`](./WEB_CART_CHECKOUT_UI.md) (يلغي تخطيط المراجعة القديم)

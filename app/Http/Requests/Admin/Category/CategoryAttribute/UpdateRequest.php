@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin\Category\CategoryAttribute;
 
 use App\Models\Language;
-use App\Rules\RootCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -75,7 +74,7 @@ class UpdateRequest extends FormRequest
         $attributeId = $this->route('category_attribute') ?? $this->route('id');
 
         $rules = [
-            'category_id' => ['nullable', 'exists:categories,id', new RootCategory()],
+            'category_id' => ['nullable', 'exists:categories,id'],
             'type' => 'required|in:square,circle,color',
             'values'      => 'nullable|array',
             'values.*.id' => [

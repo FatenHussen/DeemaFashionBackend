@@ -31,6 +31,24 @@ class UpdateRequest extends FormRequest
             }
         }
 
+        foreach ([
+            'owner_name',
+            'owner_phone',
+            'commercial_register',
+            'contract_date',
+            'contract_number',
+            'contract_duration_months',
+        ] as $field) {
+            if ($this->exists($field) && $this->input($field) === '') {
+                $cleared[$field] = null;
+            }
+        }
+
+        $vendorId = $this->input('vendor_id');
+        if ($this->exists('vendor_id') && ($vendorId === null || $vendorId === '' || $vendorId === '0' || $vendorId === 0)) {
+            $this->offsetUnset('vendor_id');
+        }
+
         if ($cleared !== []) {
             $this->merge($cleared);
         }
@@ -52,6 +70,7 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         $shopId = $this->route('shop');
+        $vendorId = $this->input('vendor_id') ?: $this->shopBeingUpdated()?->vendor_id;
 
         return [
             'name.ar'              => 'nullable|string|max:255',
@@ -93,6 +112,18 @@ class UpdateRequest extends FormRequest
                 'exists:vendors,id',
                 Rule::unique('shops', 'vendor_id')->whereNull('deleted_at')->ignore($shopId),
             ],
+
+            'owner_name'           => 'nullable|string|max:255',
+            'owner_phone'          => 'nullable|string|max:20',
+            'commercial_register'  => 'nullable|string|max:100',
+            'contract_date'        => 'nullable|date',
+            'contract_number'      => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('vendors', 'contract_number')->ignore($vendorId),
+            ],
+            'contract_duration_months' => 'nullable|integer|min:1',
             'service_ids'          => 'nullable|array',
             'service_ids.*'        => 'exists:services,id',
 
@@ -113,6 +144,10 @@ class UpdateRequest extends FormRequest
             'name.en' => 'اسم المتجر (إنجليزي)',
             'owner_name' => 'اسم المالك',
             'owner_phone' => 'هاتف المالك',
+            'commercial_register' => 'السجل التجاري',
+            'contract_date' => 'تاريخ العقد',
+            'contract_number' => 'رقم العقد',
+            'contract_duration_months' => 'مدة العقد (بالأشهر)',
             'address.ar' => 'العنوان (عربي)',
         ];
     }

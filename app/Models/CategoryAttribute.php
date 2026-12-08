@@ -44,14 +44,18 @@ class CategoryAttribute extends Model
         return $this->hasMany(AttributeValue::class);
     }
 
+    /**
+     * Attributes that apply to this category: defined on it, any ancestor,
+     * or any descendant. Sibling branches stay separate.
+     */
     public function scopeForCategoryTree($query, ?int $categoryId)
     {
-        $rootId = Category::resolveRootId($categoryId);
+        $ids = Category::inheritanceSourceIds($categoryId);
 
-        if (!$rootId) {
+        if ($ids === []) {
             return $query->whereRaw('1 = 0');
         }
 
-        return $query->where('category_id', $rootId);
+        return $query->whereIn('category_id', $ids);
     }
 }

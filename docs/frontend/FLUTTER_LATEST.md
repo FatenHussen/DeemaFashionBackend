@@ -224,7 +224,7 @@ Fallback: `layout ?? 'slider'` · `variant ?? 'horizontal'`.
 products.where((p) => p.categoryId == selectedId); // خطأ
 ```
 
-صفات أي مستوى = صفات الجذر. كاش `root_category_id`.
+صفات أي مستوى = نفسها + الآباء + الأبناء. أعد الجلب عند تغيير الفئة — مو كاش `root_category_id` وحده.
 
 ---
 

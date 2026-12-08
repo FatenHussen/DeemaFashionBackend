@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin\Vendor;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
@@ -17,9 +17,38 @@ class UpdateRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('commercial_register') && $this->input('commercial_register') === '') {
-            $this->merge(['commercial_register' => null]);
+        $cleared = [];
+
+        foreach ([
+            'owner_name',
+            'owner_phone',
+            'commercial_register',
+            'contract_date',
+            'contract_number',
+            'contract_duration_months',
+        ] as $field) {
+            if ($this->exists($field) && $this->input($field) === '') {
+                $cleared[$field] = null;
+            }
         }
+
+        if ($cleared !== []) {
+            $this->merge($cleared);
+        }
+
+        if (! $this->vendorNameIsBlank()) {
+            return;
+        }
+
+        $owner = trim((string) $this->input('owner_name', ''));
+        if ($owner === '' && ! $this->exists('name')) {
+            return;
+        }
+
+        $seed = $owner !== '' ? $owner : '—';
+        $this->merge([
+            'name' => ['ar' => $seed, 'en' => $seed],
+        ]);
     }
 
     /**
@@ -30,6 +59,10 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         $vendorId = $this->route('vendor');
+        if ($vendorId instanceof \App\Models\Vendor) {
+            $vendorId = $vendorId->getKey();
+        }
+
         return [
             'name.ar'              => 'nullable|string|max:255',
             'name.en'              => 'nullable|string|max:255',
@@ -41,7 +74,12 @@ class UpdateRequest extends FormRequest
 
             'commercial_register'  => 'nullable|string|max:100',
             'contract_date'        => 'nullable|date',
-            'contract_number'      => ['nullable', 'required', 'string', 'unique:vendors,contract_number,' . $vendorId],
+            'contract_number'      => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('vendors', 'contract_number')->ignore($vendorId),
+            ],
             'contract_duration_months' => 'nullable|integer|min:1',
             'commission_rate'      => 'nullable|numeric|min:0|max:100',
 
@@ -51,6 +89,17 @@ class UpdateRequest extends FormRequest
 
             'is_active'            => 'nullable|boolean',
         ];
+    }
+
+    private function vendorNameIsBlank(): bool
+    {
+        $name = $this->input('name');
+        if (! is_array($name)) {
+            return true;
+        }
+
+        return trim((string) ($name['ar'] ?? '')) === ''
+            && trim((string) ($name['en'] ?? '')) === '';
     }
 
     public function attributes(): array

@@ -8,6 +8,10 @@
 
 **آخر نسخة شاملة:** [`LATEST_UPDATES.md`](./LATEST_UPDATES.md)
 
+**تغييرات (4 كانون الأول 2026):** إنشاء متجر موحّد — باك [`CHANGES_BACKEND_UNIFIED_SHOP_CREATE_2026_12_04.md`](./CHANGES_BACKEND_UNIFIED_SHOP_CREATE_2026_12_04.md) · داش [`frontend/CHANGES_DASHBOARD_UNIFIED_SHOP_CREATE_2026_12_04.md`](./frontend/CHANGES_DASHBOARD_UNIFIED_SHOP_CREATE_2026_12_04.md)
+
+**وراثة صفات الفئة (تراكمي — أي مستوى):** باك [`BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md) · داش [`frontend/DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./frontend/DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md) · ويب [`frontend/WEB_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./frontend/WEB_CATEGORY_ATTRIBUTE_INHERITANCE.md)
+
 **تقرير شخصي للإدارة — شو اشتغلتِ (ويب + داشبورد، بدون تواريخ):** [`تقرير_عملي_ويب_وداشبورد.txt`](./تقرير_عملي_ويب_وداشبورد.txt)
 
 ## للفرونت (نسخ نهائية شاملة)

@@ -16,6 +16,32 @@ class StoreRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $vendorId = $this->input('vendor_id');
+        if (! $this->exists('vendor_id') || $vendorId === null || $vendorId === '' || $vendorId === '0' || $vendorId === 0) {
+            $this->merge(['vendor_id' => null]);
+        }
+
+        $cleared = [];
+        foreach ([
+            'owner_name',
+            'owner_phone',
+            'commercial_register',
+            'contract_date',
+            'contract_number',
+            'contract_duration_months',
+        ] as $field) {
+            if ($this->exists($field) && $this->input($field) === '') {
+                $cleared[$field] = null;
+            }
+        }
+
+        if ($cleared !== []) {
+            $this->merge($cleared);
+        }
+    }
+
     public function withValidator(Validator $validator): void
     {
         $this->withValidatorForShopAreaCityScope($validator);
@@ -24,22 +50,22 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name.ar'              => 'required|string|max:255',
-            'name.en'              => 'required|string|max:255',
+            'name.ar'              => 'nullable|string|max:255',
+            'name.en'              => 'nullable|string|max:255',
             'description.ar'       => 'nullable|string',
             'description.en'       => 'nullable|string',
 
             'address.ar'           => 'nullable|string',
             'address.en'           => 'nullable|string',
-            'lat' => 'required|numeric|between:-90,90',
-            'lng' => 'required|numeric|between:-180,180',
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
 
             'phone'                => 'nullable|string|max:20',
             'mobile'               => 'nullable|string|max:20',
             'whatsapp'             => 'nullable|string|max:20',
             'email'                => 'nullable|email|unique:stores,email',
 
-            'working_hours'        => 'required|array',
+            'working_hours'        => 'nullable|array',
             'working_hours.*'      => 'array',
             'working_hours.*.open' => 'required_without:working_hours.*.closed|date_format:H:i',
             'working_hours.*.close' => 'required_without:working_hours.*.closed|date_format:H:i',
@@ -61,10 +87,22 @@ class StoreRequest extends FormRequest
 
             'area_id'           => 'nullable|exists:areas,id',
             'vendor_id' => [
-                'required',
+                'nullable',
                 'exists:vendors,id',
                 Rule::unique('shops', 'vendor_id')->whereNull('deleted_at'),
             ],
+
+            'owner_name'           => 'nullable|string|max:255',
+            'owner_phone'          => 'nullable|string|max:20',
+            'commercial_register'  => 'nullable|string|max:100',
+            'contract_date'        => 'nullable|date',
+            'contract_number'      => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('vendors', 'contract_number')->ignore($this->input('vendor_id')),
+            ],
+            'contract_duration_months' => 'nullable|integer|min:1',
 
             'service_ids'          => 'nullable|array',
             'service_ids.*.id'  => 'required|integer|exists:services,id',
@@ -88,6 +126,10 @@ class StoreRequest extends FormRequest
             'name.en' => 'اسم المتجر (إنجليزي)',
             'owner_name' => 'اسم المالك',
             'owner_phone' => 'هاتف المالك',
+            'commercial_register' => 'السجل التجاري',
+            'contract_date' => 'تاريخ العقد',
+            'contract_number' => 'رقم العقد',
+            'contract_duration_months' => 'مدة العقد (بالأشهر)',
             'address.ar' => 'العنوان (عربي)',
         ];
     }

@@ -37,7 +37,7 @@ Accept-Language: ar
   "color": {
     "main_color": "#5A3A2E",
     "text_color": "#1F1F1F",
-    "second_color": "#8B5E4A"
+    "second_color": "#A9B07A"
   },
   "dark_color": {
     "main_color": "#D4B39A",
@@ -58,14 +58,21 @@ Accept-Language: ar
 
 | مفتاح | دور في التطبيق | افتراضي ديما |
 |--------|----------------|--------------|
-| `color.main_color` | أزرار أساسية · AppBar · روابط · محددات | `#5A3A2E` |
-| `color.second_color` | تأكيد · CTA ثانوي · badges | `#8B5E4A` |
+| `color.main_color` | أزرار أساسية · AppBar · روابط · محددات | `#5A3A2E` Primary |
+| `color.second_color` | تأكيد · CTA ثانوي (سلة) · badges · أقراص نشطة | `#A9B07A` Highlight |
 | `color.text_color` | نص أساسي فاتح | `#1F1F1F` |
-| `dark_color.*` | نفس الأدوار في الوضع الداكن | `#D4B39A` / `#A9B07A` / `#F7F5F2` |
+| `dark_color.main_color` | Primary في الوضع الداكن | `#D4B39A` Accent |
+| `dark_color.second_color` | Highlight في الداكن | `#A9B07A` |
+| `dark_color.text_color` | نص على الداكن | `#F7F5F2` |
 
 **قاعدة:** ابنوا `ThemeData` من رد `settings` بعد الإقلاع. الثوابت أعلاه fallback فقط إذا المفتاح ناقص. لا تثبتوا ألوان تيك مارت أو الماجنتا القديم في الكود.
 
-لوحة موسّعة (اختياري محلياً): Accent `#D4B39A` · Background `#EAD8C7` · Surface `#F7F5F2` · Highlight `#A9B07A`.
+**تباين:** `second_color` في الوضع الفاتح = Highlight `#A9B07A` (مو Secondary البني `#8B5E4A`). Secondary يُستخدم لتظليل الأقسام فقط وبشكل خفيف.
+
+لوحة موسّعة (ثابتة محلياً): Secondary `#8B5E4A` · Accent `#D4B39A` · Background `#EAD8C7` · Surface `#F7F5F2` · Highlight `#A9B07A`.
+
+مرجع مفصل من الموقع (خطوط · أزرار · نصف أقطار · داكن):  
+[`DeemaWebsite/FLUTTER_VISUAL_IDENTITY.md`](../../../DeemaWebsite/FLUTTER_VISUAL_IDENTITY.md)
 
 ---
 

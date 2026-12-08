@@ -330,32 +330,75 @@ class Shop extends Model implements Sectionable
     }
 
     /**
-     * Get unique categories from products available in this shop
+     * Categories linked to this shop, collapsed to unique roots
+     * (admin assigns mains; descendants are synced under the hood).
      */
     public function getShopCategories()
     {
         if ($this->relationLoaded('categories')) {
-            return $this->categories
-                ->map(function ($category) {
-                    return [
-                        'id' => $category->id,
-                        'name' => $category->name,
-                    ];
-                })
+            $rootIds = $this->categories
+                ->map(fn ($category) => Category::resolveRootId((int) $category->id))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            if ($rootIds === []) {
+                return collect();
+            }
+
+            return Category::query()
+                ->whereIn('id', $rootIds)
+                ->get(['id', 'name'])
+                ->map(fn ($category) => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                ])
                 ->values();
         }
 
         return Category::whereHas('products.variants.shopVariants', function ($query) {
             $query->where('shop_id', $this->id);
         })
-            ->select('id', 'name')
+            ->select('id', 'name', 'parent_id')
             ->distinct()
             ->get()
-            ->map(function ($category) {
-                return [
-                    'id' => $category->id,
-                    'name' => $category->name,
-                ];
+            ->map(fn ($category) => Category::resolveRootId((int) $category->id))
+            ->filter()
+            ->unique()
+            ->values()
+            ->pipe(function ($rootIds) {
+                if ($rootIds->isEmpty()) {
+                    return collect();
+                }
+
+                return Category::query()
+                    ->whereIn('id', $rootIds->all())
+                    ->get(['id', 'name'])
+                    ->map(fn ($category) => [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                    ])
+                    ->values();
             });
+    }
+
+    /**
+     * Root category ids for admin forms (children are inherited on save).
+     *
+     * @return list<int>
+     */
+    public function rootCategoryIds(): array
+    {
+        if (!$this->relationLoaded('categories')) {
+            $this->load('categories:id,parent_id');
+        }
+
+        return $this->categories
+            ->map(fn ($category) => Category::resolveRootId((int) $category->id))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 }

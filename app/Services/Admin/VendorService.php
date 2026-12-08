@@ -29,12 +29,12 @@ class VendorService extends BaseService
 
     public function create($data)
     {
-        return parent::create($this->sanitizeUnsupportedColumns($data));
+        return parent::create($this->sanitizeUnsupportedColumns($this->ensureVendorName($data)));
     }
 
     public function update($id, array $data)
     {
-        return parent::update($id, $this->sanitizeUnsupportedColumns($data));
+        return parent::update($id, $this->sanitizeUnsupportedColumns($this->ensureVendorName($data)));
     }
 
     private function sanitizeUnsupportedColumns(array $data): array
@@ -42,6 +42,34 @@ class VendorService extends BaseService
         foreach ($this->unsupportedColumns as $column) {
             unset($data[$column]);
         }
+
+        return $data;
+    }
+
+    /**
+     * Store name belongs on the shop. When vendor name is missing, use owner_name or placeholder.
+     */
+    private function ensureVendorName(array $data): array
+    {
+        $ownerName = isset($data['owner_name']) && is_string($data['owner_name'])
+            ? trim($data['owner_name'])
+            : '';
+
+        $name = $data['name'] ?? [];
+        if (! is_array($name)) {
+            $name = [];
+        }
+
+        $fallback = $ownerName !== '' ? $ownerName : '—';
+
+        if (! filled($name['ar'] ?? null)) {
+            $name['ar'] = $fallback;
+        }
+        if (! filled($name['en'] ?? null)) {
+            $name['en'] = $fallback;
+        }
+
+        $data['name'] = $name;
 
         return $data;
     }

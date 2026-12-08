@@ -34,8 +34,8 @@
 
 | مفتاح | لون ديما الافتراضي |
 |-------|---------------------|
-| `main_color` | `#5A3A2E` |
-| `second_color` | `#8B5E4A` |
+| `main_color` | `#5A3A2E` Primary |
+| `second_color` | `#A9B07A` Highlight (تباين للـ CTA — مو البني الثانوي) |
 | `text_color` | `#1F1F1F` |
 | `dark_main_color` | `#D4B39A` |
 | `dark_second_color` | `#A9B07A` |
@@ -45,7 +45,10 @@
 
 صور: `login_image` · `welcome_image` · تواصل `email` = `info@deemafashion.com`.
 
-مرجع بصري موسّع: Accent `#D4B39A` · Background `#EAD8C7` · Surface `#F7F5F2` · Highlight `#A9B07A` — انظر [`DEEMA_BRAND_IDENTITY.md`](./DEEMA_BRAND_IDENTITY.md).
+مرجع بصري موسّع (لوحة الأدمن + إعدادات المتجر):  
+[`DeemaWebsite/DASHBOARD_VISUAL_IDENTITY.md`](../../../DeemaWebsite/DASHBOARD_VISUAL_IDENTITY.md)  
+سلة / توصيل أدمن: [`DeemaWebsite/DASHBOARD_CART.md`](../../../DeemaWebsite/DASHBOARD_CART.md)  
+Accent `#D4B39A` · Background `#EAD8C7` · Surface `#F7F5F2` · Highlight `#A9B07A` — انظر [`DEEMA_BRAND_IDENTITY.md`](./DEEMA_BRAND_IDENTITY.md).
 
 ---
 
@@ -54,7 +57,7 @@
 - [ ] عنوان اللوحة / login = ديما فاشن
 - [ ] تسميات `tikmart_*` تظهر كـ «المنصة / ديما فاشن»
 - [ ] لا شعار تيك مارت في الهيدر
-- [ ] ألوان الإعدادات الافتراضية بني/طيني (`#5A3A2E` / `#8B5E4A`) — مو ماجنتا
+- [ ] ألوان الإعدادات الافتراضية بني + Highlight (`#5A3A2E` / `#A9B07A`) — مو ماجنتا
 - [ ] روابط التواصل deemafashion
 
 **الباك جاهز — الداشبورد يتبع هذا الملف.**

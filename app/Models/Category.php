@@ -52,6 +52,62 @@ class Category extends Model implements Sectionable
         return static::findRoot($current)?->id;
     }
 
+    /**
+     * Self + every ancestor up to the root (self first, root last).
+     *
+     * @return list<int>
+     */
+    public static function resolveAncestorIdsIncludingSelf(?int $categoryId): array
+    {
+        if (!$categoryId) {
+            return [];
+        }
+
+        $current = static::query()->select('id', 'parent_id')->find($categoryId);
+
+        if (!$current) {
+            return [];
+        }
+
+        $ids = [];
+        $guard = 0;
+
+        while ($current && $guard < self::MAX_TREE_DEPTH) {
+            $ids[] = (int) $current->id;
+
+            if (!$current->parent_id) {
+                break;
+            }
+
+            $current = static::query()->select('id', 'parent_id')->find($current->parent_id);
+            $guard++;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Categories whose attributes and details apply to $categoryId:
+     * itself, every ancestor, and every descendant.
+     * A branch item is visible above it and below it.
+     * A sibling branch does not see it.
+     *
+     * @return list<int>
+     */
+    public static function inheritanceSourceIds(?int $categoryId): array
+    {
+        $ancestors = static::resolveAncestorIdsIncludingSelf($categoryId);
+
+        if ($ancestors === []) {
+            return [];
+        }
+
+        return array_values(array_unique(array_merge(
+            $ancestors,
+            static::expandIdsToSubtrees([$categoryId])
+        )));
+    }
+
     public static function findRoot(?self $current): ?self
     {
         if (!$current) {
@@ -79,11 +135,14 @@ class Category extends Model implements Sectionable
         return $this->hasMany(CategoryAttribute::class);
     }
 
+    /**
+     * Attributes defined on this category, every ancestor, and every descendant.
+     */
     public function inheritedAttributes()
     {
-        $rootId = $this->isRoot() ? $this->id : static::resolveRootId($this->id);
+        $ids = static::inheritanceSourceIds($this->id);
 
-        return CategoryAttribute::query()->where('category_id', $rootId);
+        return CategoryAttribute::query()->whereIn('category_id', $ids);
     }
 
     public function scopeActive($query)

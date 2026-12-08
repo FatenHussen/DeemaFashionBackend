@@ -6,6 +6,12 @@
 > يجمع **كل** تعديلات الباك التي تحتاج تنفيذ في الداشبورد (مو بس المنتج).  
 > **المشروع منفصل عن تيك مارت** — الهوية: [`DASHBOARD_BRAND_IDENTITY.md`](./DASHBOARD_BRAND_IDENTITY.md)
 
+**اليوم (8 كانون الأول):** دليل التنفيذ لفريق الداشبورد — [`DASHBOARD_WHAT_TO_DO.md`](./DASHBOARD_WHAT_TO_DO.md)
+
+**اليوم (6 كانون الأول):** وراثة صفات الفئة تراكمية على أي مستوى (رئيسية أو فرعية) — [`DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md)
+
+**اليوم (4 كانون الأول):** إنشاء المتجر بواجهة وحدة (مالك + عقد + اسم المتجر) — بدون فورم بائع منفصل؛ `/vendor/create` → `/shop/create` — [`CHANGES_DASHBOARD_UNIFIED_SHOP_CREATE_2026_12_04.md`](./CHANGES_DASHBOARD_UNIFIED_SHOP_CREATE_2026_12_04.md) · [`DASHBOARD_VENDOR_NO_STORE_NAME.md`](./DASHBOARD_VENDOR_NO_STORE_NAME.md)
+
 **اليوم (21 تشرين الثاني):** تحديث كلمة مرور المستخدم — لا ترسلوا `area_id: 0` (توست «حقل area id غير موجود») — [`DASHBOARD_USER_AREA_ID.md`](./DASHBOARD_USER_AREA_ID.md)
 
 **اليوم (29 تشرين الأول):** درجة اللون اختيارية على متغير الفئة. على صفحة المنتج الباليت تحفظ الدرجة بـ `POST /api/admin/colors` ثم تربط قيمة الصفة، والمتغير يُرسل رقم قيمة الصفة مو رقم اللون — [`DASHBOARD_PRODUCT_COLOR_HEX.md`](./DASHBOARD_PRODUCT_COLOR_HEX.md)
@@ -61,7 +67,7 @@
 3. [صفحات الفئات التلقائية](#3-صفحات-الفئات-التلقائية)
 4. [شريط التنقّل (Nav Menu)](#4-شريط-التنقّل-nav-menu)
 5. [إسناد المنتج لأي مستوى فئة](#5-إسناد-المنتج-لأي-مستوى-فئة)
-6. [وراثة صفات الفئة من الرئيسية](#6-وراثة-صفات-الفئة-من-الرئيسية)
+6. [وراثة صفات الفئة](#6-وراثة-صفات-الفئة)
 7. [سعر وكمية المتغيّر (Variant)](#7-سعر-وكمية-المتغيّر)
 8. [حفظ المتغيّرات وربط المتجر](#8-حفظ-المتغيّرات-وربط-المتجر)
 9. [حذف المتغيّرات مع تأكيد](#9-حذف-المتغيّرات-مع-تأكيد)
@@ -383,30 +389,27 @@ GET /api/admin/category-attributes?category_id={rootCategoryId}
 
 ---
 
-## 6) وراثة صفات الفئة من الرئيسية
+## 6) وراثة صفات الفئة
 
-> المرجع: `FRONTEND_DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md`
+> **الدليل المفصّل:** [`DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md) · باك [`../BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md`](../BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md)
 
 ### التغيير
 
 | قبل | بعد |
 |-----|-----|
-| صفة مربوطة بأي فئة | صفة مربوطة **بالجذر فقط** |
-| فورم المنتج ينتظر الورقة | بمجرد اختيار المستوى 1 تظهر الصفات |
+| صفة مربوطة **بالجذر فقط** | صفة على **أي مستوى** (رئيسية أو فرعية) |
+| الفرعية ترجع صفات الجذر فقط | الرد = نفسها + الآباء + الأبناء. الفرع الشقيق منفصل |
 
 ### شاشة إدارة الصفات
 
-- `category_id` لازم فئة رئيسية → إذا فرعية → **422**
-- Select الفئة: اعرض الرئيسية فقط (`is_root === true`)
-- `GET /api/admin/category-attributes?category_id={id}` — أي id بالشجرة يرجع صفات الجذر
+- `category_id` أي فئة صالحة — ما في 422 «الجذر فقط»
+- `GET /api/admin/category-attributes?category_id={id}` — صفات نفسها + الآباء + الأبناء
 - **تعديل اسم قيمة:** أرسلوا `values[i][id]` — انظر §23 و [`DASHBOARD_CATEGORY_ATTRIBUTE_VALUE_IDS.md`](./DASHBOARD_CATEGORY_ATTRIBUTE_VALUE_IDS.md)
 
 ### فورم المنتج
 
-- طلب الصفات عند اختيار المستوى 1
-- عرض الصفات والقيم فورًا
-- عدم إعادة الطلب عند النزول للمستويات 2–6
-- إعادة الطلب فقط إذا تغيّرت الرئيسية
+- أعدوا طلب الصفات عند تغيير أي مستوى بالشجرة
+- صفة على فرع تظهر لأبنائه وللفئات فوقه، وما تظهر للفرع الشقيق
 
 ---
 

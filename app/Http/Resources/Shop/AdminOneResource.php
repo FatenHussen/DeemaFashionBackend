@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\Badge\OneResource as BadgeOneResource;
 use App\Http\Resources\Area\OneResource as AreaOneResource;
+use App\Http\Resources\Vendor\AdminOneResource as VendorAdminOneResource;
 
 class AdminOneResource extends JsonResource
 {
@@ -26,6 +27,10 @@ class AdminOneResource extends JsonResource
             'mobile'                => $this->mobile,
             'email'                 => $this->email,
             'vendor_id'             => $this->vendor_id,
+            'vendor'                => $this->whenLoaded(
+                'vendor',
+                fn () => VendorAdminOneResource::make($this->vendor)
+            ),
             'working_hours'         => $this->working_hours,
             // 'cover_images_urls'      => $this->getCoverImagesUrls(),
             'is_active'             => $this->is_active,
@@ -44,6 +49,7 @@ class AdminOneResource extends JsonResource
             'area'                 =>  AreaOneResource::make($this->area),
             'services'              => $this->whenLoaded('services', fn() => $this->services),
             'categories'           => $this->getShopCategories(),
+            'category_ids'         => $this->rootCategoryIds(),
             'coupons'               => $this->whenLoaded('coupons', fn() => $this->coupons->map(function ($coupon) {
                 return [
                     'id' => $coupon->id,

@@ -445,6 +445,8 @@ variants[0][quantity]=30
 GET /api/admin/category-attributes?category_id={categoryId}
 ```
 
+`categoryId` = آخر فئة مختارة للمنتج. الرد = صفات **نفسها + الآباء + الأبناء**. أعد الطلب عند تغيير أي مستوى. صفة على فرع تظهر لأبنائه وللفئات فوقه، وما تظهر للفرع الشقيق.
+
 | `type` | نموذج الإضافة |
 |--------|--------------|
 | `color` | dropdown — **single** |

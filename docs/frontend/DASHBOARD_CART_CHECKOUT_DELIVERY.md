@@ -5,7 +5,8 @@
 > Base: `/api/admin` + Admin token  
 > ويب: [`WEB_CART_CHECKOUT_DELIVERY.md`](./WEB_CART_CHECKOUT_DELIVERY.md)  
 > Flutter: [`FLUTTER_CART_CHECKOUT_DELIVERY.md`](./FLUTTER_CART_CHECKOUT_DELIVERY.md)  
-> هوية ديما: [`DASHBOARD_BRAND_IDENTITY.md`](./DASHBOARD_BRAND_IDENTITY.md) — المشروع منفصل عن تيك مارت
+> هوية ديما: [`DASHBOARD_BRAND_IDENTITY.md`](./DASHBOARD_BRAND_IDENTITY.md) — المشروع منفصل عن تيك مارت  
+> مرجع من كود الداشبورد: [`DeemaWebsite/DASHBOARD_CART.md`](../../../DeemaWebsite/DASHBOARD_CART.md) · [`DASHBOARD_VISUAL_IDENTITY.md`](../../../DeemaWebsite/DASHBOARD_VISUAL_IDENTITY.md)
 
 الأدمن يحدد الرقم والمدة. السلة تعرض آخر قيمة محفوظة. ما في مبلغ ثابت بالكود.
 

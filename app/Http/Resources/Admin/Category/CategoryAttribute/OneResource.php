@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin\Category\CategoryAttribute;
 
+use App\Models\Category;
 use App\Support\AttributeColorHex;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,7 +19,7 @@ class OneResource extends JsonResource
         return [
             'id'       => $this->id,
             'category_id' => $this->category_id,
-            'root_category_id' => $this->category_id,
+            'root_category_id' => Category::resolveRootId((int) $this->category_id),
             'name'     => $this->getTranslations('name'),
             'category' => $this->category?->name,
             'type'     =>$this->type,

@@ -148,7 +148,8 @@ class ProductForm
                                                     if (!$categoryId) {
                                                         return [];
                                                     }
-                                                    return \App\Models\CategoryDetail::where('category_id', $categoryId)
+                                                    return \App\Models\CategoryDetail::query()
+                                                        ->forCategoryTree((int) $categoryId)
                                                         ->pluck('name', 'id');
                                                 })
                                                 ->required()

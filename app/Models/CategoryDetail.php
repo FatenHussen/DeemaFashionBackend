@@ -42,4 +42,19 @@ class CategoryDetail extends Model
     {
         return $this->hasMany(ProductCategoryDetail::class);
     }
+
+    /**
+     * Details that apply to this category: defined on it, any ancestor,
+     * or any descendant. Same tree as category attributes. Siblings stay separate.
+     */
+    public function scopeForCategoryTree($query, ?int $categoryId)
+    {
+        $ids = Category::inheritanceSourceIds($categoryId);
+
+        if ($ids === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn('category_id', $ids);
+    }
 }

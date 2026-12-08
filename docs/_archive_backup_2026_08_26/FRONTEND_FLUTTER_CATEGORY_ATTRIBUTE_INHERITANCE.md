@@ -1,4 +1,4 @@
-# Flutter — Category attributes (end-user app)
+﻿# Flutter — Category attributes (end-user app)
 
 > **⚠️ Merged into [`FRONTEND_FLUTTER_COMPLETE.md`](./FRONTEND_FLUTTER_COMPLETE.md)**
 
