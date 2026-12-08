@@ -45,8 +45,8 @@ class CategoryAttribute extends Model
     }
 
     /**
-     * Attributes that apply to this category: defined on it, any ancestor,
-     * or any descendant. Sibling branches stay separate.
+     * Attributes that apply to this category: defined on it or any ancestor.
+     * Children inherit them. Categories above a branch do not. Siblings stay separate.
      */
     public function scopeForCategoryTree($query, ?int $categoryId)
     {

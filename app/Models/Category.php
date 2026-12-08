@@ -88,24 +88,15 @@ class Category extends Model implements Sectionable
 
     /**
      * Categories whose attributes and details apply to $categoryId:
-     * itself, every ancestor, and every descendant.
-     * A branch item is visible above it and below it.
+     * itself and every ancestor. Children inherit from a parent.
+     * A value saved on a branch is not visible on the categories above it.
      * A sibling branch does not see it.
      *
      * @return list<int>
      */
     public static function inheritanceSourceIds(?int $categoryId): array
     {
-        $ancestors = static::resolveAncestorIdsIncludingSelf($categoryId);
-
-        if ($ancestors === []) {
-            return [];
-        }
-
-        return array_values(array_unique(array_merge(
-            $ancestors,
-            static::expandIdsToSubtrees([$categoryId])
-        )));
+        return static::resolveAncestorIdsIncludingSelf($categoryId);
     }
 
     public static function findRoot(?self $current): ?self
@@ -136,7 +127,7 @@ class Category extends Model implements Sectionable
     }
 
     /**
-     * Attributes defined on this category, every ancestor, and every descendant.
+     * Attributes defined on this category and every ancestor. Children inherit these.
      */
     public function inheritedAttributes()
     {

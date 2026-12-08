@@ -27,7 +27,7 @@ class CategoryDetailInheritanceTest extends TestCase
         $this->assertEqualsCanonicalizing([$length->id, $material->id], $teeIds);
 
         $rootIds = CategoryDetail::query()->forCategoryTree($root->id)->pluck('id')->all();
-        $this->assertEqualsCanonicalizing([$length->id, $material->id, $warranty->id], $rootIds);
+        $this->assertEqualsCanonicalizing([$length->id], $rootIds);
 
         $electronicsIds = CategoryDetail::query()->forCategoryTree($electronics->id)->pluck('id')->all();
         $this->assertContains($length->id, $electronicsIds);

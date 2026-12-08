@@ -87,12 +87,12 @@ class CategoryAttributeInheritanceTest extends TestCase
             ->all();
 
         $this->assertContains($weight->id, $rootIds);
-        $this->assertContains($size->id, $rootIds);
+        $this->assertNotContains($size->id, $rootIds);
 
         $storageId = CategoryAttribute::query()
             ->where('category_id', $electronics->id)
             ->value('id');
-        $this->assertContains($storageId, $rootIds);
+        $this->assertNotContains($storageId, $rootIds);
 
         $clothesIds = CategoryAttribute::query()
             ->forCategoryTree($clothes->id)

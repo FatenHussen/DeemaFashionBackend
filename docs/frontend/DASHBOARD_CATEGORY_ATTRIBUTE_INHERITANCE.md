@@ -7,7 +7,7 @@
 | **Repo** | `labs-admin-dashboard` |
 | **API** | `DeemaBackend` — [`../BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md`](../BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md) |
 | **Related** | Value IDs [`DASHBOARD_CATEGORY_ATTRIBUTE_VALUE_IDS.md`](./DASHBOARD_CATEGORY_ATTRIBUTE_VALUE_IDS.md) · Product UX [`dashboard.md`](./dashboard.md) §5–6 |
-| **Model** | **Cumulative** — an attribute shows on that category, all descendants, and all ancestors. Siblings stay separate. |
+| **Model** | **Downward** — an attribute shows on that category and its children. Categories above it do not see it. Siblings stay separate. |
 
 ---
 
@@ -69,7 +69,7 @@ GET /api/admin/category-attributes?category_id={selectedCategoryId}
 
 Use this language in helper text if needed:
 
-- Adding an attribute on a category shares it with **all children under that category** and with **the categories above it**.  
+- Adding an attribute on a category shares it with **all children under that category**. The categories above it do not receive it.  
 - A sibling branch does not see attributes defined only on another branch.  
 - Choosing a subcategory for a **product** chooses where the product lives; the option set is the attributes for that node (itself, parents, and children).
 
@@ -83,7 +83,7 @@ Same inheritance as category variants. Not a copy of the rows.
 GET /api/admin/category-details?category_id={selectedCategoryId}
 ```
 
-Refetch when the selected category changes. A detail on a branch shows on its children and on the categories above it. A sibling branch does not see it.
+Refetch when the selected category changes. A detail on a branch shows on its children. The categories above it do not see it. A sibling branch does not see it.
 
 ## 5) Checklist
 

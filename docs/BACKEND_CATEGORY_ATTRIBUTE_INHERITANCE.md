@@ -6,7 +6,7 @@
 | **Date** | 6 December 2026 |
 | **Repo** | `DeemaBackend` |
 | **Status** | Applied in DeemaBackend |
-| **Model** | **Cumulative** — a category sees attributes on itself, every ancestor, and every descendant |
+| **Model** | **Downward** — a category sees attributes on itself and every ancestor. Children inherit. Parents do not see a branch’s own attributes |
 | **Dashboard twin** | [`frontend/DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./frontend/DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md) |
 | **Website twin** | [`frontend/WEB_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./frontend/WEB_CATEGORY_ATTRIBUTE_INHERITANCE.md) |
 | **Test** | `tests/Feature/CategoryAttributeInheritanceTest.php` |
@@ -21,8 +21,8 @@ Category attributes (Color, Size, Weight, …) may be **attached to any category
 |------|----------|
 | Attach | `POST /api/admin/category-attributes` with any valid `category_id` (not root-only) |
 | Inherit down | Attribute applies to that category **and every descendant** under it |
-| Inherit up | The same attribute also appears on **every ancestor** up to the root |
-| Resolve | For a given `category_id`, the API returns attributes on **self + ancestors + descendants** |
+| Inherit up | Categories above the save point do **not** see it |
+| Resolve | For a given `category_id`, the API returns attributes on **self + ancestors** |
 | Siblings | An attribute on branch A does **not** appear on sibling branch B |
 
 There is **no** 422 “attributes only on main category” anymore. Older docs / chat that say root-only are obsolete.
@@ -34,7 +34,7 @@ Food (root)          ← Weight
  └─ Electronics      ← Storage
      └─ Phones       → Weight + Storage
 
-Food also resolves Color, Size, and Storage (they sit on its branches).
+Food does not resolve Color, Size, or Storage (those sit on its branches).
 Clothes does not see Storage. Electronics does not see Color or Size.
 ```
 
@@ -44,7 +44,7 @@ Clothes does not see Storage. Electronics does not see Color or Size.
 
 | Location | Role |
 |----------|------|
-| `Category::inheritanceSourceIds($id)` | Self + ancestors + descendants (attributes and details) |
+| `Category::inheritanceSourceIds($id)` | Self + ancestors (attributes and details). Children inherit by reading their ancestors |
 | `Category::resolveAncestorIdsIncludingSelf($id)` | Self first → … → root last |
 | `Category::resolveRootId($id)` | Tree root id (for `root_category_id` in responses) |
 | `Category::inheritedAttributes()` | `CategoryAttribute` where `category_id` ∈ `inheritanceSourceIds` |
@@ -63,7 +63,7 @@ Depth guard: `Category::MAX_TREE_DEPTH` (6 = root + 5 nested levels).
 |--------|------|--------|
 | `POST` | `/api/admin/category-attributes` | `category_id` required, `exists:categories,id` — **any** level |
 | `PUT` | `/api/admin/category-attributes/{id}` | May move/keep `category_id` per UpdateRequest |
-| `GET` | `/api/admin/category-attributes?category_id={id}` | Filtered via `forCategoryTree` → **cumulative** set |
+| `GET` | `/api/admin/category-attributes?category_id={id}` | Filtered via `forCategoryTree` → **self + ancestors** |
 
 Validation (`StoreRequest`): no `isRoot()` check. Subcategory ids are accepted (covered by `CategoryAttributeInheritanceTest`).
 
@@ -94,7 +94,7 @@ Persisted row: `category_attributes.category_id` = the category where the attrib
 
 Same tree as attributes. A detail is stored on one category and resolved at read time.
 
-`GET /api/admin/category-details?category_id={id}` returns details defined on that category, its ancestors, and its descendants. A sibling branch is not included.
+`GET /api/admin/category-details?category_id={id}` returns details defined on that category and its ancestors. A detail saved on a branch is visible to its children, not to the categories above it. A sibling branch is not included.
 
 Refetch when the selected category changes. Do not cache the list by the root id alone.
 
@@ -104,7 +104,7 @@ Refetch when the selected category changes. Do not cache the list by the root id
 GET /api/user/categories/{categoryId}/attributes
 ```
 
-Uses the same `forCategoryTree` resolution (self + ancestors + descendants). Empty array = no attributes on that node (not an error).
+Uses the same `forCategoryTree` resolution (self + ancestors). Empty array = no attributes on that node (not an error).
 
 Product variants still store **value IDs** (`attributes_values_ids`). Renaming a value keeps the same id — see value-ID docs.
 
@@ -114,7 +114,8 @@ Product variants still store **value IDs** (`attributes_values_ids`). Renaming a
 
 | Wanted | Supported? |
 |--------|------------|
-| Cumulative union (own + ancestors + descendants) | **Yes — current model** |
+| Downward union (own + ancestors) | **Yes — current model** |
+| Parents also see attributes saved on descendants | No |
 | Replace ancestors (subcategory-only set, hide parent attrs) | No |
 | “Nearest ancestor with attrs only” without merge | No |
 | Duplicate attribute rows onto every child | No — resolve at read time |
@@ -152,7 +153,7 @@ php artisan test --filter=CategoryDetailInheritanceTest
 Manual:
 
 1. Create Weight on root → child product form sees Weight.  
-2. Create Size on a subcategory → that branch, its children, and its parents see Size; a sibling branch does not.  
+2. Create Size on a subcategory → that branch and its children see Size; the categories above it do not, and a sibling branch does not.  
 3. `GET .../categories/{deepId}/attributes` count matches cumulative set.  
 4. `POST` attribute with subcategory `category_id` → **201**, row’s `category_id` = subcategory.
 

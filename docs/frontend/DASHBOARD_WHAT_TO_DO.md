@@ -82,7 +82,7 @@ The vendor display name is filled by the API: `owner_name`, otherwise the shop n
 
 ---
 
-## 2) Category attributes — any level, cumulative
+## 2) Category attributes — any level, inherited downward
 
 An attribute (color, size, weight) may be saved on a root **or** a subcategory. The API no longer returns 422 for a subcategory id.
 
@@ -90,15 +90,14 @@ For a given `category_id`, the list is:
 
 - attributes saved on that category
 - attributes saved on every ancestor
-- attributes saved on every descendant
 
-A sibling branch does not see them.
+Children inherit from a parent. Categories above a branch do not see what was saved on that branch. A sibling branch does not see it either.
 
 ```
-Food                 ← Weight. Also shows Color, Size, and Storage from its branches
- └─ Clothes          ← Color + Size. Also shows Weight. Does not show Storage
+Food                 ← Weight only
+ └─ Clothes          ← Weight + Color + Size
      └─ T-shirt      → Weight + Color + Size
- └─ Electronics      ← Storage. Also shows Weight. Does not show Color or Size
+ └─ Electronics      ← Weight + Storage. Does not show Color or Size
 ```
 
 `category_id` in the response is where the attribute was saved. `root_category_id` is the tree root for display only. Do not cache the attribute list by `root_category_id`.
@@ -116,7 +115,7 @@ Today `src/pages/dashboard/categories/view/attributes/Create.tsx` loads roots on
 | Value edit | Keep sending `values[i][id]` — [`DASHBOARD_CATEGORY_ATTRIBUTE_VALUE_IDS.md`](./DASHBOARD_CATEGORY_ATTRIBUTE_VALUE_IDS.md) |
 | Types | `src/pages/dashboard/categories/types/category-attribute.types.ts` still says `category_id` is always the root. Update that comment. `category_id` is the save location; `root_category_id` is the root. |
 
-Also drop the root-only filter in `src/pages/dashboard/categories/view/attributes/Index.tsx` if the list is meant to show attributes for the selected node, including ones inherited from parents and children.
+Also drop the root-only filter in `src/pages/dashboard/categories/view/attributes/Index.tsx` if the list is meant to show attributes for the selected node, including ones inherited from its parents.
 
 ### Product form
 
@@ -139,15 +138,16 @@ Details use the same tree.
 GET /api/admin/category-details?category_id={selectedCategoryId}
 ```
 
-`Create.tsx` already calls this with `categoryId`. Keep that. After the backend change, the response includes details from the category, its ancestors, and its descendants. Refetch when `categoryId` changes (the query key already includes it).
+`Create.tsx` already calls this with `categoryId`. Keep that. The response includes details saved on that category and on its ancestors. Refetch when `categoryId` changes (the query key already includes it).
 
-A detail saved on a branch shows on its children and on the categories above it. A sibling does not see it. Empty list means that path has no details.
+A detail saved on a branch shows on that branch and on its children. The categories above it do not see it. A sibling does not see it. Empty list means that path has no details.
 
 ### Helper text
 
-- Saving an attribute or a detail on a category shares it with every child under it and with the categories above it.
+- Saving an attribute or a detail on a category shares it with every child under it.
+- The categories above that category do not receive it.
 - A sibling category does not receive it.
-- The product’s category is where the product lives. The options are the cumulative set for that id.
+- The product’s category is where the product lives. The options are that category plus its ancestors.
 
 ### Checklist
 

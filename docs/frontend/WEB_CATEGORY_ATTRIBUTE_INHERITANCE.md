@@ -7,7 +7,7 @@
 | **Repo** | website (Labs / Dima / Tik Mart twins) |
 | **API** | `DeemaBackend` — [`../BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md`](../BACKEND_CATEGORY_ATTRIBUTE_INHERITANCE.md) |
 | **Related** | Filters [`web.md`](./web.md) · Value IDs [`WEB_CATEGORY_ATTRIBUTE_VALUE_IDS.md`](./WEB_CATEGORY_ATTRIBUTE_VALUE_IDS.md) · Dashboard [`DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md`](./DASHBOARD_CATEGORY_ATTRIBUTE_INHERITANCE.md) |
-| **Model** | **Cumulative** — chips/filters for a category = attrs on that node + ancestors + descendants |
+| **Model** | **Downward** — chips/filters for a category = attrs on that node + ancestors. Children inherit. Parents do not see a branch’s own attrs |
 
 ---
 
